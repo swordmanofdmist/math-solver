@@ -8,6 +8,54 @@ type SeriesResponse = {
   error?: string;
 };
 
+const SOLVER_TIMEOUT_MS = 10_000;
+
+class SolverTimeoutError extends Error {}
+
+async function runSolver(input: string) {
+  const scriptPath = path.join(process.cwd(), "src", "scripts", "series_solver.py");
+  const pythonPath = path.join(process.cwd(), ".python-libs");
+  const python = spawn("python", [scriptPath], {
+    env: { ...process.env, PYTHONPATH: pythonPath },
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+
+  let stdout = "";
+  let stderr = "";
+  python.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+    stdout += chunk;
+  });
+  python.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+    stderr += chunk;
+  });
+
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      timer = setTimeout(() => {
+        reject(new SolverTimeoutError("The convergence check timed out."));
+        python.kill("SIGKILL");
+      }, SOLVER_TIMEOUT_MS);
+
+      python.once("error", () => reject(new Error("Could not run the series solver.")));
+      python.stdin.once("error", () => {
+        reject(new Error("Could not send the series to the solver."));
+        python.kill("SIGKILL");
+      });
+      python.once("close", (code) => {
+        if (code === 0) {
+          resolve(stdout);
+        } else {
+          reject(new Error(stderr.trim() || "Could not analyze the series."));
+        }
+      });
+      python.stdin.end(input);
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<SeriesResponse>,
@@ -30,43 +78,17 @@ export default async function handler(
     return;
   }
 
-  const scriptPath = path.join(process.cwd(), "src", "scripts", "series_solver.py");
-  const pythonPath = path.join(process.cwd(), ".python-libs");
-  const python = spawn("python", [scriptPath], {
-    env: {
-      ...process.env,
-      PYTHONPATH: pythonPath,
-    },
-    stdio: ["pipe", "pipe", "pipe"],
-  });
-
-  let stdout = "";
-  let stderr = "";
-
-  python.stdout.on("data", (chunk: Buffer) => {
-    stdout += chunk.toString();
-  });
-
-  python.stderr.on("data", (chunk: Buffer) => {
-    stderr += chunk.toString();
-  });
-
-  python.stdin.write(JSON.stringify({ expression, variable, startValue }));
-  python.stdin.end();
-
-  python.on("close", (code) => {
-    if (code !== 0) {
-      res.status(500).json({
-        error: stderr.trim() || "Could not analyze the series.",
-      });
-      return;
+  try {
+    const stdout = await runSolver(JSON.stringify({ expression, variable, startValue }));
+    res.status(200).json(JSON.parse(stdout) as SeriesResponse);
+  } catch (error) {
+    const status = error instanceof SolverTimeoutError ? 504 : 500;
+    let message = "Could not analyze the series.";
+    if (error instanceof SyntaxError) {
+      message = "Could not parse the SymPy result.";
+    } else if (error instanceof Error) {
+      message = error.message;
     }
-
-    try {
-      const data = JSON.parse(stdout) as SeriesResponse;
-      res.status(200).json(data);
-    } catch {
-      res.status(500).json({ error: "Could not parse the SymPy result." });
-    }
-  });
+    res.status(status).json({ error: message });
+  }
 }

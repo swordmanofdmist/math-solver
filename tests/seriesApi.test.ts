@@ -1,7 +1,9 @@
 import { EventEmitter } from "node:events";
+import path from "node:path";
+import { PassThrough } from "node:stream";
 import type { ChildProcess } from "node:child_process";
 import type { NextApiRequest, NextApiResponse } from "next";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { spawn } from "child_process";
 import seriesHandler from "../src/pages/api/series";
 
@@ -37,16 +39,18 @@ function createContext(method: string, body: unknown) {
 
 function createMockProcess() {
   const process = new EventEmitter();
-  const stdout = new EventEmitter();
-  const stderr = new EventEmitter();
-  const stdin = { write: vi.fn(), end: vi.fn() };
-  Object.assign(process, { stdout, stderr, stdin });
+  const stdout = new PassThrough();
+  const stderr = new PassThrough();
+  const stdin = Object.assign(new EventEmitter(), { end: vi.fn() });
+  const kill = vi.fn();
+  Object.assign(process, { stdout, stderr, stdin, kill });
 
   return {
     process: process as unknown as ChildProcess,
     stdout,
     stderr,
     stdin,
+    kill,
   };
 }
 
@@ -54,6 +58,10 @@ const mockedSpawn = vi.mocked(spawn);
 
 beforeEach(() => {
   vi.clearAllMocks();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("series API handler", () => {
@@ -82,28 +90,67 @@ describe("series API handler", () => {
     expect(mockedSpawn).not.toHaveBeenCalled();
   });
 
-  it("passes inputs to Python and returns its parsed convergence result", async () => {
+  it("waits for Python to close before completing the request", async () => {
+    vi.useFakeTimers();
     const child = createMockProcess();
     mockedSpawn.mockReturnValue(child.process);
     const payload = { expression: "1/n^2", variable: "n", startValue: "1" };
     const context = createContext("POST", payload);
 
-    await seriesHandler(context.req, context.res);
-    child.stdout.emit("data", Buffer.from('{"converges":true,"result":"Converges"}'));
+    const completed = vi.fn();
+    const request = seriesHandler(context.req, context.res).then(completed);
+    child.stdout.write('{"converges":true,"result":"Converges"}');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(completed).not.toHaveBeenCalled();
+    expect(context.res.body).toBeUndefined();
     child.process.emit("close", 0);
+    await request;
 
     expect(mockedSpawn).toHaveBeenCalledWith(
       "python",
-      [expect.stringContaining("src\\scripts\\series_solver.py")],
+      [expect.stringContaining(path.join("src", "scripts", "series_solver.py"))],
       expect.objectContaining({
         env: expect.objectContaining({ PYTHONPATH: expect.stringContaining(".python-libs") }),
         stdio: ["pipe", "pipe", "pipe"],
       }),
     );
-    expect(child.stdin.write).toHaveBeenCalledWith(JSON.stringify(payload));
-    expect(child.stdin.end).toHaveBeenCalledOnce();
+    expect(child.stdin.end).toHaveBeenCalledWith(JSON.stringify(payload));
+    expect(vi.getTimerCount()).toBe(0);
     expect(context.res.statusCode).toBe(200);
     expect(context.res.body).toEqual({ converges: true, result: "Converges" });
+  });
+
+  it("terminates a stalled solver after 10 seconds and sends only one response", async () => {
+    vi.useFakeTimers();
+    const child = createMockProcess();
+    mockedSpawn.mockReturnValue(child.process);
+    const context = createContext("POST", { expression: "1/n", variable: "n", startValue: "1" });
+    const send = vi.spyOn(context.res, "json");
+    const request = seriesHandler(context.req, context.res);
+
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(child.kill).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await request;
+
+    expect(child.kill).toHaveBeenCalledWith("SIGKILL");
+    expect(context.res.statusCode).toBe(504);
+    expect(context.res.body).toEqual({ error: "The convergence check timed out." });
+    child.process.emit("close", null, "SIGKILL");
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns a server error when Python fails to start", async () => {
+    const child = createMockProcess();
+    mockedSpawn.mockReturnValue(child.process);
+    const context = createContext("POST", { expression: "1/n", variable: "n", startValue: "1" });
+    const request = seriesHandler(context.req, context.res);
+    child.process.emit("error", new Error("spawn python ENOENT"));
+    await request;
+
+    expect(context.res.statusCode).toBe(500);
+    expect(context.res.body).toEqual({ error: "Could not run the series solver." });
   });
 
   it("returns Python errors and malformed output as server errors", async () => {
@@ -115,9 +162,10 @@ describe("series API handler", () => {
       startValue: "1",
     });
 
-    await seriesHandler(failedContext.req, failedContext.res);
-    failedChild.stderr.emit("data", Buffer.from("invalid index variable"));
+    const failedRequest = seriesHandler(failedContext.req, failedContext.res);
+    failedChild.stderr.write("invalid index variable");
     failedChild.process.emit("close", 1);
+    await failedRequest;
 
     expect(failedContext.res.statusCode).toBe(500);
     expect(failedContext.res.body).toEqual({ error: "invalid index variable" });
@@ -130,9 +178,10 @@ describe("series API handler", () => {
       startValue: "1",
     });
 
-    await seriesHandler(malformedContext.req, malformedContext.res);
-    malformedChild.stdout.emit("data", Buffer.from("not json"));
+    const malformedRequest = seriesHandler(malformedContext.req, malformedContext.res);
+    malformedChild.stdout.write("not json");
     malformedChild.process.emit("close", 0);
+    await malformedRequest;
 
     expect(malformedContext.res.statusCode).toBe(500);
     expect(malformedContext.res.body).toEqual({ error: "Could not parse the SymPy result." });

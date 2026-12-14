@@ -92,6 +92,10 @@ export default function SeriesPage() {
           startValue: trimmedStartValue,
         }),
       });
+      if (response.status === 504) {
+        setError(t.seriesPage.errors.timeout);
+        return;
+      }
       const data = (await response.json()) as {
         result?: string;
         error?: string;

@@ -145,6 +145,7 @@ export const translations = {
         variable: "Enter the index variable.",
         startValue: "Enter the starting index value.",
         analyze: "Could not analyze the series.",
+        timeout: "The convergence check timed out. Try simplifying the series term.",
       },
       recentText: (expression: string, variable: string, startValue: string) =>
         `sum of ${expression} from ${variable} = ${startValue} to infinity`,
@@ -296,6 +297,7 @@ export const translations = {
         variable: "Внесете ја индексната променлива.",
         startValue: "Внесете ја почетната вредност на индексот.",
         analyze: "Редот не можеше да се анализира.",
+        timeout: "Истече времето за проверка на конвергенцијата. Обидете се да го поедноставите општиот член на редот.",
       },
       recentText: (expression: string, variable: string, startValue: string) =>
         `сума од ${expression}, од ${variable} = ${startValue} до бесконечност`,

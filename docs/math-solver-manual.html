@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math Solver · Project manual and change history</title>
+  <style>
+    :root { color: #20323d; font: 11.5pt/1.5 "Segoe UI", Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    body { max-width: 178mm; margin: auto; padding: 1rem; }
+    section { margin-bottom: 3rem; }
+    h1, h2, h3 { color: #163e47; line-height: 1.15; break-after: avoid; }
+    h1, h2 { font: bold 29pt/1.1 Georgia, serif; letter-spacing: -.5pt; margin: 4mm 0; }
+    h3 { font: bold 16pt/1.2 Georgia, serif; margin: 6mm 0 1.5mm; }
+    p, ol, ul, table, pre, nav { margin: 2mm 0 3mm; }
+    .label { font-size: 9.5pt; font-weight: bold; color: #09655c; letter-spacing: 1pt; border-bottom: 1px solid #a6bfbd; padding-bottom: 2mm; }
+    .lead { color: #405b63; font-size: 13pt; }
+    ol, ul { padding-left: 6mm; }
+    li { padding-left: 1mm; margin: 1.5mm 0; }
+    li::marker { color: #08665c; font-weight: bold; }
+    a, code { color: #125854; }
+    code, pre { font: 10.1pt/1.5 Consolas, "Courier New", monospace; }
+    pre, .example { background: #edf5f3; border-left: 3px solid #26766d; padding: 3mm 4mm; break-inside: avoid; }
+    pre { white-space: pre-wrap; }
+    table { border-collapse: collapse; width: 100%; font-size: 10.8pt; }
+    th, td { text-align: left; vertical-align: top; padding: 2.2mm 2mm; border-bottom: 1px solid #d1dddb; }
+    th { background: #e8f0ef; color: #264b4e; }
+    tr, .entry { break-inside: avoid; }
+    nav a { display: inline-block; margin: 0 3mm 1mm 0; }
+    @page { size: A4; margin: 17mm 18mm 19mm;
+      @bottom-left { content: "Math Solver  /  Project manual"; color: #47606a; font: 9pt Arial; }
+      @bottom-right { content: counter(page); color: #47606a; font: 9pt Arial; }
+    }
+    @media print {
+      body { padding: 0; max-width: none; }
+      section { margin: 0; }
+      section + section { break-before: page; }
+      * { print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<main>
+<section id="start">
+  <div class="label">MATH SOLVER &nbsp; / &nbsp; USER GUIDE</div>
+  <h1>Math Solver project manual</h1>
+  <p class="lead">Differentiate a function, integrate over an interval, or check whether an infinite series converges. Choose the operation on the home page that matches the question you want to answer.</p>
+  <table>
+    <thead><tr><th>Your question</th><th>Open this solver</th><th>Example answer</th></tr></thead>
+    <tbody>
+      <tr><td>How fast does x² change?</td><td><a href="#derivatives">Derivative</a></td><td>Its derivative is 2x.</td></tr>
+      <tr><td>How much does 2x accumulate from 0 to 3?</td><td><a href="#integrals">Integral</a></td><td>The signed area is 9.</td></tr>
+      <tr><td>Do the partial sums of 1/n² approach a finite value?</td><td><a href="#series">Series</a></td><td>The series converges.</td></tr>
+    </tbody>
+  </table>
+  <h3>From the home page to a result</h3>
+  <ol>
+    <li>Open the app. Select <strong>Open Derivative solver</strong>, <strong>Open Integral solver</strong> or <strong>Open Series solver</strong>. Use the arrows on a solver page to switch operations. Select the app name to return home.</li>
+    <li>Type an expression or select <strong>Generate example</strong> to fill the form. Use <code>^</code> for powers, <code>*</code> for multiplication and parentheses for grouping, as in <code>1/(n*(n+1))</code>.</li>
+    <li>Check the variable and options, then select the solve or analyze button. The <strong>Result</strong> panel shows your calculation. Select <strong>Copy result</strong> to copy it as text.</li>
+  </ol>
+  <h3>Language and recent equations</h3>
+  <p>Use <strong>Language</strong> in the header to switch between English and Macedonian. Each solver’s <strong>Recent equations</strong> list keeps its three most recent distinct submissions in this browser, including attempts that returned an error.</p>
+  <h3>For maintainers</h3>
+  <nav aria-label="Maintainer chapters"><a href="#setup">Install and run</a> <a href="#support">API and troubleshooting</a> <a href="#history">Change history and updates</a></nav>
+</section>
+
+<section id="derivatives">
+  <div class="label">USER GUIDE &nbsp; / &nbsp; DERIVATIVES</div>
+  <h2>Differentiate a function</h2>
+  <p class="lead">Find the slope of a function at any input, or take a higher derivative by increasing the order.</p>
+  <h3>Find the first derivative</h3>
+  <ol>
+    <li>Open <strong>Derivative Solver</strong> at <code>/derivatives</code>.</li>
+    <li>Enter <code>x^2</code> in <strong>Function</strong>. Keep <strong>Variable</strong> set to <code>x</code> and <strong>Derivative order</strong> set to <code>1</code>.</li>
+    <li>Select <strong>Solve derivative</strong>. Read the expression after the equals sign. For this function, expect a result equivalent to <code>2*x</code>.</li>
+  </ol>
+  <p class="example"><strong>Read the answer.</strong> The slope depends on x. For example, at x = 3 the slope of x² is 2 × 3 = 6.</p>
+  <h3>Use another variable or order</h3>
+  <table><thead><tr><th>Function</th><th>Variable</th><th>Order</th><th>Expected derivative</th></tr></thead>
+    <tbody><tr><td><code>y^2</code></td><td><code>y</code></td><td>2</td><td><code>2</code></td></tr>
+    <tr><td><code>t^3</code></td><td><code>t</code></td><td>1</td><td><code>3*t^2</code></td></tr></tbody>
+  </table>
+  <p>For the first row, differentiating y² once gives 2y. Differentiating 2y again gives 2. A higher order performs each of those steps in sequence and displays the final derivative.</p>
+  <h3>If the calculation fails</h3>
+  <p>Check that the variable matches the symbol in the function and that the order is a whole number of at least 1. Try <code>x^2</code> at order 1. The server contacts the Newton service for each derivative, so higher orders make more requests. If this simple example also fails, use the <a href="#support">troubleshooting guide</a>.</p>
+</section>
+
+<section id="integrals">
+  <div class="label">USER GUIDE &nbsp; / &nbsp; INTEGRALS</div>
+  <h2>Integrate a function</h2>
+  <p class="lead">Choose <strong>Indefinite</strong> for an antiderivative. Choose <strong>Definite</strong> for the signed accumulation between two bounds.</p>
+  <h3>Find an antiderivative</h3>
+  <ol>
+    <li>Open <strong>Integral Solver</strong> at <code>/integrals</code>.</li>
+    <li>Enter <code>2*x</code> in <strong>Function</strong>, set <strong>Variable</strong> to <code>x</code> and choose <strong>Indefinite</strong>.</li>
+    <li>Select <strong>Solve integral</strong>. Expect an antiderivative equivalent to x² up to an additive constant. If the answer shows <code>+ C</code>, C stands for any constant.</li>
+  </ol>
+  <h3>Evaluate the same function on an interval</h3>
+  <ol>
+    <li>Leave <code>2*x</code> and <code>x</code> in place. Choose <strong>Definite</strong> to reveal the bound fields.</li>
+    <li>Enter <code>0</code> for <strong>Lower bound</strong> and <code>3</code> for <strong>Upper bound</strong>.</li>
+    <li>Select <strong>Solve integral</strong>. The expected result is <strong>9</strong>.</li>
+  </ol>
+  <p class="example"><strong>Check the result.</strong> For F(x) = x², the definite integral is F(3) − F(0) = 9 − 0 = 9. Reversing the two bounds gives −9.</p>
+  <h3>If a bound or result looks wrong</h3>
+  <p>Enter both bounds for a definite integral. Start with simple numbers or constants such as <code>pi</code>. Check parentheses in the function, especially in denominators. The server asks Newton for an antiderivative, then uses mathjs to evaluate it at each bound. A service error or an expression mathjs cannot evaluate can cause this operation to fail.</p>
+</section>
+
+<section id="series">
+  <div class="label">USER GUIDE &nbsp; / &nbsp; SERIES</div>
+  <h2>Check an infinite series</h2>
+  <p class="lead">Enter the formula for a single term. The solver checks the sum of those terms from your starting index to infinity and reports a convergence verdict.</p>
+  <h3>Run a convergence check</h3>
+  <ol>
+    <li>Open <strong>Series Solver</strong> at <code>/series</code>. Enter <code>1/n^2</code> in <strong>Series term</strong>.</li>
+    <li>Set <strong>Index variable</strong> to <code>n</code> and <strong>Start value</strong> to <code>1</code>. With another symbol, such as <code>k</code>, use that same symbol in the term and index field.</li>
+    <li>Select <strong>Analyze series</strong>. When the calculation finishes, the <strong>Result</strong> panel shows <strong>Converges</strong> for this example.</li>
+  </ol>
+  <h3>Interpret the verdict</h3>
+  <table><thead><tr><th>Term, starting at n = 1</th><th>Expected verdict</th><th>What it means</th></tr></thead>
+    <tbody><tr><td><code>1/n^2</code></td><td>Converges</td><td>The partial sums approach a finite limit.</td></tr>
+    <tr><td><code>1/n</code></td><td>Diverges</td><td>The terms shrink, but the partial sums keep growing.</td></tr>
+    <tr><td><code>1/2^n</code></td><td>Converges</td><td>The partial sums approach 1.</td></tr></tbody>
+  </table>
+  <h3>If the solver times out</h3>
+  <p>The Python worker has 10 seconds to complete each run. A timeout leaves convergence undetermined. The form explains what happened and re-enables <strong>Analyze series</strong>. Simplify the expression algebraically and resubmit.</p>
+  <p class="example"><strong>One simplification.</strong> With n starting at 1, <code>n/n^3</code> simplifies to <code>1/n^2</code>. The simplified expression represents the same series.</p>
+</section>
+
+<section id="setup">
+  <div class="label">MAINTAINER GUIDE &nbsp; / &nbsp; SETUP</div>
+  <h2>Install, run and test</h2>
+  <p class="lead">Open a terminal in the project root, alongside <code>package.json</code> and <code>requirements.txt</code>. These commands work in PowerShell.</p>
+  <h3>Start a development copy</h3>
+  <p>Install Node.js 20.9 or newer with npm and a Python 3 interpreter available as <code>python</code>. From a fresh checkout, run these commands in order. The Python install places the pinned SymPy dependency where the series API looks for it.</p>
+  <pre>npm ci
+python -m pip install -r requirements.txt --target .python-libs
+npm run dev</pre>
+  <p>Open the local URL printed by Next.js, usually <code>http://localhost:3000</code>. Keep the terminal running while using the app. Press <kbd>Ctrl+C</kbd> to stop it. Derivatives and integrals require outbound access to Newton. The series calculation runs locally in Python.</p>
+  <h3>Checks and production build</h3>
+  <table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody>
+    <tr><td><code>npm run test:all</code></td><td>Run the TypeScript and Python suites. Use <code>npm test</code> or <code>npm run test:python</code> for either suite separately.</td></tr>
+    <tr><td><code>npm run lint</code></td><td>Check the project with ESLint.</td></tr>
+    <tr><td><code>npm run build</code><br><code>npm start</code></td><td>Create the production build, then serve it. Run from the project root with Python and the series script available.</td></tr>
+  </tbody></table>
+  <h3>Where the code lives</h3>
+  <p><code>src/pages/</code> contains the home page, solver forms and <code>api/</code> handlers. Shared UI lives in <code>src/components/</code>. In <code>src/lib/</code>, look for the Newton client, examples, browser history and translations. <code>src/scripts/series_solver.py</code> runs the SymPy convergence check. <code>tests/</code> includes the API tests and <code>tests/python/</code> covers the Python solver.</p>
+</section>
+
+<section id="support">
+  <div class="label">MAINTAINER GUIDE &nbsp; / &nbsp; DIAGNOSTICS</div>
+  <h2>Trace a solver request</h2>
+  <p>In browser developer tools, open <strong>Network</strong>, submit a calculation and inspect the response to the matching API request. Each route accepts a JSON body sent using <strong>POST</strong>.</p>
+  <table><thead><tr><th>API route</th><th>Example JSON body</th></tr></thead><tbody>
+    <tr><td><code>/api/derivative</code></td><td><code>{"expression": "y^2", "variable": "y", "order": 2}</code></td></tr>
+    <tr><td><code>/api/integral</code></td><td><code>{"expression": "2*x", "variable": "x", "integralType": "definite", "lowerBound": "0", "upperBound": "3"}</code></td></tr>
+    <tr><td><code>/api/series</code></td><td><code>{"expression": "1/n^2", "variable": "n", "startValue": "1"}</code></td></tr>
+  </tbody></table>
+  <h3>Test the series endpoint in PowerShell</h3>
+  <p>With the app running, open a second terminal. Adjust the port if needed.</p>
+  <pre>$uri = 'http://localhost:3000/api/series'
+$body = @{expression='1/n^2'; variable='n'; startValue='1'}
+Invoke-RestMethod -Uri $uri -Method Post -ContentType 'application/json' `
+  -Body ($body | ConvertTo-Json)</pre>
+  <p>Expect <code>result</code> to be <code>Converges</code> and <code>converges</code> to be true. Derivative and integral responses return their answer in <code>result</code>.</p>
+  <h3>Use the status to find the next check</h3>
+  <table><thead><tr><th>Status</th><th>What to check</th></tr></thead><tbody>
+    <tr><td><strong>400</strong></td><td>Read the validation message. Check required fields, a positive whole-number derivative order, or both bounds for a definite integral.</td></tr>
+    <tr><td><strong>405</strong></td><td>Send POST. Opening the API address in a browser tab sends GET.</td></tr>
+    <tr><td><strong>500</strong></td><td>Inspect the JSON error. For calculus, check the server’s access to <code>newton.vercel.app</code> and the input expression. For series, check <code>python --version</code>, the dependency install and the index name.</td></tr>
+    <tr><td><strong>504</strong></td><td>The series worker exceeded its deadline. Retry with a simpler equivalent term. The timeout regression test uses a simulated clock.</td></tr>
+  </tbody></table>
+</section>
+
+<section id="history">
+  <div class="label">PROJECT RECORD &nbsp; / &nbsp; CHANGE HISTORY</div>
+  <h2>Changes and fixes</h2>
+  <p>Keep this history in <code>docs/math-solver-manual.html</code>. For each future project change or fix, add a dated entry describing the affected area, what changed, why and how it was checked. Update the relevant instructions, preserve earlier entries, and regenerate <code>docs/math-solver-manual.pdf</code> in the same change.</p>
+  <p>To export, open the HTML in Edge or Chrome and choose <strong>Print → Save as PDF</strong>. Select A4, 100% scale and background graphics. Turn off browser headers and footers. Save over the project PDF and inspect the result.</p>
+  <!-- Add new dated entries immediately below this comment, newest first. -->
+  <article class="entry">
+    <h3>1 December 2026 · Project manual</h3>
+    <p>Expanded the series guide to cover all three solvers, local setup, API checks and troubleshooting. Added editable source, a PDF and repository instructions for keeping them together. Checked field labels, example calculations, commands and routes against the project, and inspected the exported pages.</p>
+  </article>
+  <article class="entry">
+    <h3>1 December 2026 · Series requests finish or time out</h3>
+    <p>The API previously returned before Python exited and could leave the form on “Analyzing...” if the worker stalled. The handler now awaits Python, stops the worker after 10 seconds and returns HTTP 504 on timeout. The form explains the timeout in English or Macedonian and enables another submission.</p>
+    <p>Changed <code>src/pages/api/series.ts</code>, <code>src/pages/series.tsx</code>, <code>src/lib/i18n.ts</code> and <code>tests/seriesApi.test.ts</code>. Live requests for <code>1/n^2</code> and <code>1/n</code> returned the expected verdicts without the early-return warning. A simulated stalled worker verified the deadline and single response.</p>
+  </article>
+  <h3>Earlier project milestones</h3>
+  <table><thead><tr><th>When</th><th>Repository history</th></tr></thead><tbody>
+    <tr><td>October 2026</td><td>English and Macedonian interface, shared result panel, animated operation links and visual updates (<code>19c39e6</code>, <code>03b61e3</code>).</td></tr>
+    <tr><td>September 2026</td><td>Added TypeScript and Python test suites (<code>b953465</code>).</td></tr>
+    <tr><td>August 2026</td><td>Built the solver app, introduced solver navigation and recent equations, and simplified definite integral evaluation (<code>fd19e76</code>, <code>b1b3ecc</code>, <code>eba93cf</code>, <code>710c0b7</code>).</td></tr>
+  </tbody></table>
+</section>
+</main>
+</body>
+</html>
