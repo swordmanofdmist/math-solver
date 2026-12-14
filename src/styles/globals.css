@@ -1,3 +1,9 @@
+/* Liquid Glass uses Tailwind utilities. Keep the app's own base styles. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../components/liquid-glass";
+
 :root {
   --red: #9e2a2b;
   --brown: #453733;
@@ -42,13 +48,13 @@ a {
     box-shadow 180ms ease;
 }
 
-button,
+button:where(:not([data-glass-host])),
 input,
 select {
   font: inherit;
 }
 
-button {
+button:where(:not([data-glass-host])) {
   width: fit-content;
   border: 1px solid var(--ink);
   border-radius: 999px;
@@ -65,7 +71,7 @@ button {
     opacity 180ms ease;
 }
 
-button:hover {
+button:hover:where(:not([data-glass-host])) {
   background: var(--red);
   border-color: var(--red);
   box-shadow: 0 14px 28px rgba(158, 42, 43, 0.18);
@@ -158,7 +164,11 @@ button:disabled {
   width: min(1120px, 100%);
   margin: 0 auto;
   padding: 42px 24px 64px;
-  animation: page-enter 280ms ease both;
+}
+
+/* A transform on the container would pin fixed links to the page. */
+.page-container > :not(.solver-side-nav, .result-panel) {
+  animation: page-enter 280ms ease;
 }
 
 .site-footer {
@@ -643,23 +653,26 @@ button:disabled {
 .solver-helper-row {
   display: grid;
   grid-template-columns: max-content minmax(220px, 320px);
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: 18px;
   margin-bottom: 18px;
 }
 
-.example-button {
-  border-color: rgba(8, 7, 6, 0.18);
-  background: #ffffff;
-  color: var(--ink);
+[data-glass-host]:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
 }
 
-.example-button:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: #ffffff;
-  box-shadow: 0 12px 24px rgba(8, 7, 6, 0.12);
+.example-button {
+  width: fit-content;
+  border: none;
+  background-color: #bd223c;
+  box-shadow: 0 6px 16px #9e2a2b30;
+  color: white;
+  font-family: inherit;
+  font-weight: 700;
+  filter: drop-shadow(0 5px 9px #ac173125);
 }
 
 .sticky-note {
@@ -957,47 +970,64 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+html:has(.solver-side-nav) {
+  scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+
 .solver-side-nav {
+  --edge: clamp(12px, 2vw, 24px);
+  position: fixed;
+  inset: auto 0 0;
+  padding: 24px calc(var(--edge) + env(safe-area-inset-right))
+    calc(var(--edge) + env(safe-area-inset-bottom)) calc(var(--edge) + env(safe-area-inset-left));
+  z-index: 30;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
   pointer-events: none;
 }
 
-.solver-side-button {
-  position: fixed;
-  bottom: 0;
-  z-index: 30;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-width: 132px;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: #ffffff;
-  padding: 12px 16px;
-  font-size: 13px;
-  font-weight: 800;
-  pointer-events: auto;
-}
-
-.solver-side-button-left {
+.solver-curve {
+  position: absolute;
   left: 0;
-  border-bottom: 0;
-  border-left: 0;
-  border-radius: 0 12px 0 0;
+  bottom: env(safe-area-inset-bottom);
+  width: min(240px, 50vw);
+  fill: none;
+  opacity: 0.55;
+  mask-image: linear-gradient(90deg, #000 58%, transparent);
 }
 
-.solver-side-button-right {
+.solver-curve + .solver-curve {
   right: 0;
-  border-bottom: 0;
-  border-right: 0;
-  border-radius: 12px 0 0 0;
+  left: auto;
+  mask-image: linear-gradient(-90deg, #000 58%, transparent);
+}
+
+.solver-side-button {
+  --glass-tint: #fff4df;
+  border-style: solid;
+  color: var(--brown);
+  font-weight: 700;
+  pointer-events: auto;
+  transition: color 180ms ease;
+}
+
+.solver-side-button svg {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .solver-side-button:hover {
-  background: var(--red);
-  border-color: var(--red);
-  box-shadow: 0 14px 28px rgba(158, 42, 43, 0.18);
-  transform: translateY(-2px);
+  color: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-container > :not(.solver-side-nav, .result-panel) {
+    animation: none;
+  }
 }
 
 @keyframes page-enter {
@@ -1021,6 +1051,41 @@ button:disabled {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Leave a clear area for the controls when the side margins are narrow. */
+@media (max-width: 1439px) {
+  .solver-side-nav {
+    background: linear-gradient(transparent 10%, var(--paper) 58%);
+  }
+
+  /* Prevent clicks on content hidden behind the bottom edge. */
+  .solver-side-nav::before {
+    position: absolute;
+    inset: 36px 0 0;
+    pointer-events: auto;
+    content: "";
+  }
+
+  .page-container:has(.solver-side-nav) + .site-footer {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 820px) or (max-width: 720px) {
+  .page-container:has(.solver-side-nav) {
+    padding-top: 18px;
+  }
+
+  .page-header:has(+ .solver-side-nav) {
+    padding: 12px 0 0;
+    margin-bottom: 20px;
+    gap: 10px;
+  }
+
+  .page-header:has(+ .solver-side-nav) h1 {
+    font-size: clamp(42px, 8vw, 72px);
   }
 }
 
@@ -1077,10 +1142,23 @@ button:disabled {
 
   .form-row {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .page-header:has(+ .solver-side-nav) p {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .solver-form {
+    padding: 16px;
+    gap: 12px;
   }
 
   .solver-helper-row {
     grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
   }
 
   .sticky-note {
@@ -1111,28 +1189,14 @@ button:disabled {
     gap: 10px;
   }
 
-  button {
+  button,
+  .example-button {
     width: 100%;
   }
 
-  .solver-side-nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin: -10px 0 18px;
-    pointer-events: auto;
-  }
-
   .solver-side-button {
-    position: static;
-    justify-content: center;
-    max-width: none;
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    transform: none;
-  }
-
-  .solver-side-button:hover {
-    transform: translateY(-1px);
+    gap: 6px;
+    padding-inline: 16px;
+    font-size: 14px;
   }
 }

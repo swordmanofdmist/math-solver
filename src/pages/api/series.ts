@@ -6,6 +6,7 @@ type SeriesResponse = {
   result?: string;
   converges?: boolean;
   error?: string;
+  undetermined?: boolean;
 };
 
 const SOLVER_TIMEOUT_MS = 10_000;
@@ -16,7 +17,7 @@ async function runSolver(input: string) {
   const scriptPath = path.join(process.cwd(), "src", "scripts", "series_solver.py");
   const pythonPath = path.join(process.cwd(), ".python-libs");
   const python = spawn("python", [scriptPath], {
-    env: { ...process.env, PYTHONPATH: pythonPath },
+    env: { ...process.env, PYTHONPATH: pythonPath, PYTHONIOENCODING: "utf-8" },
     stdio: ["pipe", "pipe", "pipe"],
   });
 
@@ -65,13 +66,13 @@ export default async function handler(
     return;
   }
 
-  const { expression, variable, startValue } = req.body as {
-    expression?: string;
-    variable?: string;
-    startValue?: string;
-  };
-
-  if (!expression || !variable || !startValue) {
+  const { expression, variable, startValue: start } = req.body ?? {};
+  const startValue = Number.isSafeInteger(start) ? String(start) : start;
+  if (
+    typeof expression !== "string" || !expression.trim() ||
+    typeof variable !== "string" || !variable.trim() ||
+    typeof startValue !== "string" || !startValue.trim()
+  ) {
     res.status(400).json({
       error: "Expression, variable, and start value are required.",
     });
@@ -79,8 +80,17 @@ export default async function handler(
   }
 
   try {
-    const stdout = await runSolver(JSON.stringify({ expression, variable, startValue }));
-    res.status(200).json(JSON.parse(stdout) as SeriesResponse);
+    const stdout = await runSolver(JSON.stringify({
+      expression: expression.trim(),
+      variable: variable.trim(),
+      startValue: startValue.trim(),
+    }));
+    const data = JSON.parse(stdout) as SeriesResponse;
+    if (data.error) {
+      res.status(data.undetermined ? 422 : 400).json(data);
+      return;
+    }
+    res.status(200).json(data);
   } catch (error) {
     const status = error instanceof SolverTimeoutError ? 504 : 500;
     let message = "Could not analyze the series.";

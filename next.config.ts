@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The development badge covers the previous-solver link on small screens.
+  devIndicators: false,
   images: {
     remotePatterns: [
       {

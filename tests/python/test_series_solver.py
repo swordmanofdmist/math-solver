@@ -58,6 +58,31 @@ class SeriesSolverTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "valid symbol name"):
             self.solve("1/n", variable="n + 1")
 
+    def test_oscillating_terms_with_decreasing_amplitude_converge(self):
+        for term in ("cos(n) / n", "sin(n)/n", "2*cos(3*n+1)/sqrt(n)"):
+            with self.subTest(term=term):
+                self.assertTrue(self.solve(term)["converges"])
+
+    def test_oscillation_alone_does_not_prove_convergence(self):
+        for term in ("cos(n)", "cos(2*pi*n)/n", "(1+cos(n))/n"):
+            with self.subTest(term=term):
+                self.assertFalse(self.solve(term)["converges"])
+
+    def test_exponentials_and_pasted_notation(self):
+        for term in ("e^(-n)", "1/n²", "1/(2n + 1)^2", "1/n!"):
+            with self.subTest(term=term):
+                self.assertTrue(self.solve(term)["converges"])
+
+    def test_zero_start_is_allowed_when_defined(self):
+        self.assertTrue(self.solve("(1/2)^n", start_value="0")["converges"])
+        with self.assertRaisesRegex(ValueError, "first term"):
+            self.solve("1/n^2", start_value="0")
+
+    def test_invalid_input_does_not_produce_a_verdict(self):
+        for term, start in (("1/k^2", "1"), ("1/(n+", "1"), ("n", "1.5"), ("n", "n")):
+            with self.subTest(term=term, start=start), self.assertRaises(ValueError):
+                self.solve(term, start_value=start)
+
 
 if __name__ == "__main__":
     unittest.main()

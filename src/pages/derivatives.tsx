@@ -1,3 +1,4 @@
+import GenerateExampleButton from "@/components/GenerateExampleButton";
 import MathInput from "@/components/MathInput";
 import RecentEquationsNote from "@/components/RecentEquationsNote";
 import ResultPanel from "@/components/ResultPanel";
@@ -140,9 +141,7 @@ export default function DerivativesPage() {
       />
 
       <section className="solver-helper-row">
-        <button type="button" className="example-button" onClick={handleGenerateExample}>
-          {t.common.generateExample}
-        </button>
+        <GenerateExampleButton onClick={handleGenerateExample} />
         <RecentEquationsNote equations={recentEquations} />
       </section>
 

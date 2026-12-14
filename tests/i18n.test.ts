@@ -18,6 +18,13 @@ describe("internationalization", () => {
     expect(getLocale()).toBe("en");
   });
 
+  it("localizes both series verdicts", () => {
+    expect(translations.en.seriesPage.resultText("cos(n)/n", "n", "1", true)).toContain("Converges");
+    expect(translations.en.seriesPage.resultText("1/n", "n", "1", false)).toContain("Diverges");
+    expect(translations.mk.seriesPage.resultText("cos(n)/n", "n", "1", true)).toContain("Конвергира");
+    expect(translations.mk.seriesPage.resultText("1/n", "n", "1", false)).toContain("Дивергира");
+  });
+
   it("omits redundant exponents from first-order derivatives", () => {
     expect(translations.en.derivative.resultText(1, "x", "x^2", "2*x")).toBe(
       "d/dx (x^2) = 2*x",

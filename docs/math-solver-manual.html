@@ -55,12 +55,13 @@
   </table>
   <h3>From the home page to a result</h3>
   <ol>
-    <li>Open the app. Select <strong>Open Derivative solver</strong>, <strong>Open Integral solver</strong> or <strong>Open Series solver</strong>. Use the arrows on a solver page to switch operations. Select the app name to return home.</li>
-    <li>Type an expression or select <strong>Generate example</strong> to fill the form. Use <code>^</code> for powers, <code>*</code> for multiplication and parentheses for grouping, as in <code>1/(n*(n+1))</code>.</li>
+    <li>Open the app. Select <strong>Open Derivative solver</strong>, <strong>Open Integral solver</strong> or <strong>Open Series solver</strong>. The glass arrows in the bottom corners switch solvers and stay in place as you scroll. Select the app name to return home.</li>
+    <li>Type an expression or select the red <strong>Generate example</strong> button with the die icon above the form. Select it again to try a different example. Use <code>^</code> for powers, <code>*</code> for multiplication and parentheses for grouping, as in <code>1/(n*(n+1))</code>.</li>
     <li>Check the variable and options, then select the solve or analyze button. The <strong>Result</strong> panel shows your calculation. Select <strong>Copy result</strong> to copy it as text.</li>
   </ol>
   <h3>Language and recent equations</h3>
   <p>Use <strong>Language</strong> in the header to switch between English and Macedonian. Each solver’s <strong>Recent equations</strong> list keeps its three most recent distinct submissions in this browser, including attempts that returned an error.</p>
+  <p>Without WebGL2, the buttons keep their labels and actions with a simpler appearance. Use <kbd>Tab</kbd> to reach a button or link and <kbd>Enter</kbd> to activate it.</p>
   <h3>For maintainers</h3>
   <nav aria-label="Maintainer chapters"><a href="#setup">Install and run</a> <a href="#support">API and troubleshooting</a> <a href="#history">Change history and updates</a></nav>
 </section>
@@ -114,15 +115,17 @@
   <h3>Run a convergence check</h3>
   <ol>
     <li>Open <strong>Series Solver</strong> at <code>/series</code>. Enter <code>1/n^2</code> in <strong>Series term</strong>.</li>
-    <li>Set <strong>Index variable</strong> to <code>n</code> and <strong>Start value</strong> to <code>1</code>. With another symbol, such as <code>k</code>, use that same symbol in the term and index field.</li>
+    <li>Set <strong>Index variable</strong> to <code>n</code> and <strong>Start value</strong> to <code>1</code>. If you use <code>k</code> in the term, enter <code>k</code> as the index. Use an integer start. For example, <code>(1/2)^n</code> can start at zero, but <code>1/n^2</code> is undefined there.</li>
     <li>Select <strong>Analyze series</strong>. When the calculation finishes, the <strong>Result</strong> panel shows <strong>Converges</strong> for this example.</li>
   </ol>
   <h3>Interpret the verdict</h3>
   <table><thead><tr><th>Term, starting at n = 1</th><th>Expected verdict</th><th>What it means</th></tr></thead>
     <tbody><tr><td><code>1/n^2</code></td><td>Converges</td><td>The partial sums approach a finite limit.</td></tr>
     <tr><td><code>1/n</code></td><td>Diverges</td><td>The terms shrink, but the partial sums keep growing.</td></tr>
-    <tr><td><code>1/2^n</code></td><td>Converges</td><td>The partial sums approach 1.</td></tr></tbody>
+    <tr><td><code>1/2^n</code></td><td>Converges</td><td>The partial sums approach 1.</td></tr>
+    <tr><td><code>cos(n)/n</code></td><td>Converges</td><td>Cancellation makes the partial sums approach a finite limit.</td></tr></tbody>
   </table>
+  <p>Use <code>e^(-n)</code> or <code>exp(-n)</code> for exponential decay. Both <code>1/n²</code> and <code>1/n^2</code> work. The solver checks the first term before analyzing convergence. Check that the formula stays defined at later indices too.</p>
   <h3>If the solver times out</h3>
   <p>The Python worker has 10 seconds to complete each run. A timeout leaves convergence undetermined. The form explains what happened and re-enables <strong>Analyze series</strong>. Simplify the expression algebraically and resubmit.</p>
   <p class="example"><strong>One simplification.</strong> With n starting at 1, <code>n/n^3</code> simplifies to <code>1/n^2</code>. The simplified expression represents the same series.</p>
@@ -131,13 +134,13 @@
 <section id="setup">
   <div class="label">MAINTAINER GUIDE &nbsp; / &nbsp; SETUP</div>
   <h2>Install, run and test</h2>
-  <p class="lead">Open a terminal in the project root, alongside <code>package.json</code> and <code>requirements.txt</code>. These commands work in PowerShell.</p>
+  <p class="lead">Open PowerShell in the project root, alongside <code>package.json</code>.</p>
   <h3>Start a development copy</h3>
-  <p>Install Node.js 20.9 or newer with npm and a Python 3 interpreter available as <code>python</code>. From a fresh checkout, run these commands in order. The Python install places the pinned SymPy dependency where the series API looks for it.</p>
+  <p>Install Node.js 20.9 or newer with npm and Python 3 available as <code>python</code>. Run these commands to install dependencies, including SymPy, and start the app.</p>
   <pre>npm ci
 python -m pip install -r requirements.txt --target .python-libs
 npm run dev</pre>
-  <p>Open the local URL printed by Next.js, usually <code>http://localhost:3000</code>. Keep the terminal running while using the app. Press <kbd>Ctrl+C</kbd> to stop it. Derivatives and integrals require outbound access to Newton. The series calculation runs locally in Python.</p>
+  <p>Open the URL printed by Next.js, usually <code>http://localhost:3000</code>. Press <kbd>Ctrl+C</kbd> to stop the server. Calculus needs access to Newton. Series run locally in Python.</p>
   <h3>Checks and production build</h3>
   <table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody>
     <tr><td><code>npm run test:all</code></td><td>Run the TypeScript and Python suites. Use <code>npm test</code> or <code>npm run test:python</code> for either suite separately.</td></tr>
@@ -145,7 +148,9 @@ npm run dev</pre>
     <tr><td><code>npm run build</code><br><code>npm start</code></td><td>Create the production build, then serve it. Run from the project root with Python and the series script available.</td></tr>
   </tbody></table>
   <h3>Where the code lives</h3>
-  <p><code>src/pages/</code> contains the home page, solver forms and <code>api/</code> handlers. Shared UI lives in <code>src/components/</code>. In <code>src/lib/</code>, look for the Newton client, examples, browser history and translations. <code>src/scripts/series_solver.py</code> runs the SymPy convergence check. <code>tests/</code> includes the API tests and <code>tests/python/</code> covers the Python solver.</p>
+  <p>Find forms and API handlers in <code>src/pages/</code>, shared UI in <code>src/components/</code> and the Newton client, examples, history and translations in <code>src/lib/</code>. The series worker is <code>src/scripts/series_solver.py</code>. Both suites live in <code>tests/</code>.</p>
+  <h3>Maintain the glass buttons</h3>
+  <p><code>npm ci</code> installs UI SDK and Tailwind 4. Keep the <a href="https://liquidglass.onemorethink.dev/docs/button">Liquid Glass Button</a> files in <code>src/components/liquid-glass/</code> unchanged. Customize <code>GenerateExampleButton</code> and <code>SolverNavigation</code> through props and CSS. When updating the registry files, match the SDK versions and review the two ESLint exceptions.</p>
 </section>
 
 <section id="support">
@@ -166,9 +171,10 @@ Invoke-RestMethod -Uri $uri -Method Post -ContentType 'application/json' `
   <p>Expect <code>result</code> to be <code>Converges</code> and <code>converges</code> to be true. Derivative and integral responses return their answer in <code>result</code>.</p>
   <h3>Use the status to find the next check</h3>
   <table><thead><tr><th>Status</th><th>What to check</th></tr></thead><tbody>
-    <tr><td><strong>400</strong></td><td>Read the validation message. Check required fields, a positive whole-number derivative order, or both bounds for a definite integral.</td></tr>
+    <tr><td><strong>400</strong></td><td>Check required fields, derivative order or integral bounds. For series, check the formula, index name, integer start and first term.</td></tr>
     <tr><td><strong>405</strong></td><td>Send POST. Opening the API address in a browser tab sends GET.</td></tr>
-    <tr><td><strong>500</strong></td><td>Inspect the JSON error. For calculus, check the server’s access to <code>newton.vercel.app</code> and the input expression. For series, check <code>python --version</code>, the dependency install and the index name.</td></tr>
+    <tr><td><strong>422</strong></td><td>SymPy could not determine convergence. Try a simpler equivalent formula.</td></tr>
+    <tr><td><strong>500</strong></td><td>Inspect the JSON error. For calculus, check access to <code>newton.vercel.app</code> and the expression. For series, check <code>python --version</code> and the dependency install.</td></tr>
     <tr><td><strong>504</strong></td><td>The series worker exceeded its deadline. Retry with a simpler equivalent term. The timeout regression test uses a simulated clock.</td></tr>
   </tbody></table>
 </section>
@@ -179,6 +185,21 @@ Invoke-RestMethod -Uri $uri -Method Post -ContentType 'application/json' `
   <p>Keep this history in <code>docs/math-solver-manual.html</code>. For each future project change or fix, add a dated entry describing the affected area, what changed, why and how it was checked. Update the relevant instructions, preserve earlier entries, and regenerate <code>docs/math-solver-manual.pdf</code> in the same change.</p>
   <p>To export, open the HTML in Edge or Chrome and choose <strong>Print → Save as PDF</strong>. Select A4, 100% scale and background graphics. Turn off browser headers and footers. Save over the project PDF and inspect the result.</p>
   <!-- Add new dated entries immediately below this comment, newest first. -->
+  <article class="entry">
+    <h3>14 December 2026 · Liquid Glass UI</h3>
+    <p>The original CSS highlights stayed static when pressed. The official WebGL2 button now renders the red example control and bends the curves behind the navigation links. Disabled the Next.js development badge because it covered the left arrow.</p>
+    <p>Installed the registry’s UI SDK versions and scoped Tailwind utilities to the component folder. Raised the TypeScript target to ES2018 for the renderer. Verified WebGL2 and fallback controls in Edge, navigation in both languages, tests, lint and the production build.</p>
+  </article>
+  <article class="entry">
+    <h3>14 December 2026 · Example and navigation buttons</h3>
+    <p>The previous example button blended into the page, and the page animation kept the arrows inside the content area. All three solvers now use a larger red button with a die icon and glass arrows fixed to the bottom corners of the screen. The controls use translucent layers and highlights. The hover animation respects reduced motion settings.</p>
+    <p>Checked example generation, scrolling and both navigation links in English and Macedonian at desktop and phone widths. Verified keyboard activation, lint, tests and the production build.</p>
+  </article>
+  <article class="entry">
+    <h3>14 December 2026 · Series convergence and input checks</h3>
+    <p>SymPy missed the cancellation in <code>cos(n)/n</code> and treated <code>e</code> as a second variable. The worker now applies Dirichlet’s test to sine and cosine terms with a constant phase step and a decreasing power of the index when the oscillation has bounded partial sums. It recognizes Euler’s number and pasted powers, and flags mismatched variables and undefined first terms.</p>
+    <p>The form displays verdicts and input guidance in both languages. Checked the Python and TypeScript suites, lint, the production build and all 25 built-in series in the browser.</p>
+  </article>
   <article class="entry">
     <h3>1 December 2026 · Project manual</h3>
     <p>Expanded the series guide to cover all three solvers, local setup, API checks and troubleshooting. Added editable source, a PDF and repository instructions for keeping them together. Checked field labels, example calculations, commands and routes against the project, and inspected the exported pages.</p>

@@ -110,7 +110,10 @@ describe("series API handler", () => {
       "python",
       [expect.stringContaining(path.join("src", "scripts", "series_solver.py"))],
       expect.objectContaining({
-        env: expect.objectContaining({ PYTHONPATH: expect.stringContaining(".python-libs") }),
+        env: expect.objectContaining({
+          PYTHONPATH: expect.stringContaining(".python-libs"),
+          PYTHONIOENCODING: "utf-8",
+        }),
         stdio: ["pipe", "pipe", "pipe"],
       }),
     );
@@ -118,6 +121,46 @@ describe("series API handler", () => {
     expect(vi.getTimerCount()).toBe(0);
     expect(context.res.statusCode).toBe(200);
     expect(context.res.body).toEqual({ converges: true, result: "Converges" });
+  });
+
+  it.each([null, { expression: " ", variable: "n", startValue: "1" },
+    { expression: "1/n", variable: ["n"], startValue: 1 }])(
+    "rejects missing or malformed fields without starting Python (%j)",
+    async (body) => {
+      const context = createContext("POST", body);
+      await seriesHandler(context.req, context.res);
+      expect(context.res.statusCode).toBe(400);
+      expect(mockedSpawn).not.toHaveBeenCalled();
+    },
+  );
+
+  it("allows a numeric zero start and trims the input", async () => {
+    const child = createMockProcess();
+    mockedSpawn.mockReturnValue(child.process);
+    const context = createContext("POST", { expression: " (1/2)^n ", variable: " n ", startValue: 0 });
+    const request = seriesHandler(context.req, context.res);
+    expect(child.stdin.end).toHaveBeenCalledWith(
+      JSON.stringify({ expression: "(1/2)^n", variable: "n", startValue: "0" }),
+    );
+    child.stdout.write('{"converges":true,"result":"Converges"}');
+    child.process.emit("close", 0);
+    await request;
+    expect(context.res.statusCode).toBe(200);
+  });
+
+  it.each([
+    { status: 400, body: { error: "The first term must be finite." } },
+    { status: 422, body: { error: "Could not determine convergence.", undetermined: true } },
+  ])("returns $status without a verdict for a solver error", async ({ status, body }) => {
+    const child = createMockProcess();
+    mockedSpawn.mockReturnValue(child.process);
+    const context = createContext("POST", { expression: "1/n", variable: "n", startValue: "0" });
+    const request = seriesHandler(context.req, context.res);
+    child.stdout.write(JSON.stringify(body));
+    child.process.emit("close", 0);
+    await request;
+    expect(context.res.statusCode).toBe(status);
+    expect(context.res.body).toEqual(body);
   });
 
   it("terminates a stalled solver after 10 seconds and sends only one response", async () => {

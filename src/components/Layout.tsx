@@ -30,7 +30,7 @@ export default function Layout({ children }: LayoutProps) {
         </Link>
         <div className="header-actions">
           <nav className="nav-links" aria-label={t.common.mainNavigation}>
-            <a href="https://www.linkedin.com/" rel="noreferrer" target="_blank">
+            <a href="https://www.linkedin.com/in/konstantin-hadji-ristov/" rel="noreferrer" target="_blank">
               LinkedIn
             </a>
             <a href="https://www.britannica.com/" rel="noreferrer" target="_blank">

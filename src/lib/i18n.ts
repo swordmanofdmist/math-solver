@@ -144,6 +144,8 @@ export const translations = {
         expression: "Enter a series term before analyzing.",
         variable: "Enter the index variable.",
         startValue: "Enter the starting index value.",
+        invalid: "Check the term and index variable. Start at an integer where the first term is finite.",
+        undetermined: "The solver could not determine convergence. Try simplifying the term.",
         analyze: "Could not analyze the series.",
         timeout: "The convergence check timed out. Try simplifying the series term.",
       },
@@ -153,9 +155,9 @@ export const translations = {
         expression: string,
         variable: string,
         startValue: string,
-        result: string,
+        converges: boolean,
       ) =>
-        `Sum of ${expression} from ${variable} = ${startValue} to infinity: ${result}`,
+        `Sum of ${expression} from ${variable} = ${startValue} to infinity: ${converges ? "Converges" : "Diverges"}`,
     },
   },
   mk: {
@@ -296,6 +298,8 @@ export const translations = {
         expression: "Внесете член на редот пред анализирање.",
         variable: "Внесете ја индексната променлива.",
         startValue: "Внесете ја почетната вредност на индексот.",
+        invalid: "Проверете ги членот и индексната променлива. Почнете од цел број за кој првиот член е конечен.",
+        undetermined: "Не може да се утврди конвергенцијата. Обидете се да го поедноставите членот.",
         analyze: "Редот не можеше да се анализира.",
         timeout: "Истече времето за проверка на конвергенцијата. Обидете се да го поедноставите општиот член на редот.",
       },
@@ -305,9 +309,9 @@ export const translations = {
         expression: string,
         variable: string,
         startValue: string,
-        result: string,
+        converges: boolean,
       ) =>
-        `Сума од ${expression}, од ${variable} = ${startValue} до бесконечност: ${result}`,
+        `Сума од ${expression}, од ${variable} = ${startValue} до бесконечност: ${converges ? "Конвергира" : "Дивергира"}`,
     },
   },
 };

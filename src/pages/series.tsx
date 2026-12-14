@@ -1,3 +1,4 @@
+import GenerateExampleButton from "@/components/GenerateExampleButton";
 import MathInput from "@/components/MathInput";
 import RecentEquationsNote from "@/components/RecentEquationsNote";
 import ResultPanel from "@/components/ResultPanel";
@@ -21,7 +22,12 @@ export default function SeriesPage() {
   const [startValue, setStartValue] = useState("1");
   const [recentEquations, setRecentEquations] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<{
+    expression: string;
+    variable: string;
+    startValue: string;
+    converges: boolean;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -39,13 +45,13 @@ export default function SeriesPage() {
     setVariable(example.variable);
     setStartValue(example.startValue);
     setError("");
-    setResult("");
+    setResult(null);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    setResult("");
+    setResult(null);
     setLoading(true);
     const trimmedExpression = expression.trim();
     const trimmedVariable = variable.trim();
@@ -92,25 +98,26 @@ export default function SeriesPage() {
           startValue: trimmedStartValue,
         }),
       });
-      if (response.status === 504) {
-        setError(t.seriesPage.errors.timeout);
+      if (!response.ok) {
+        const errors = t.seriesPage.errors;
+        if (response.status === 400) setError(errors.invalid);
+        else if (response.status === 422) setError(errors.undetermined);
+        else if (response.status === 504) setError(errors.timeout);
+        else setError(errors.analyze);
         return;
       }
-      const data = (await response.json()) as {
-        result?: string;
-        error?: string;
-      };
-
-      if (!response.ok || !data.result) {
-        throw new Error(t.seriesPage.errors.analyze);
+      const data = await response.json();
+      if (typeof data.converges !== "boolean") {
+        setError(t.seriesPage.errors.analyze);
+        return;
       }
 
-      setResult(t.seriesPage.resultText(
-        trimmedExpression,
-        trimmedVariable,
-        trimmedStartValue,
-        data.result,
-      ));
+      setResult({
+        expression: trimmedExpression,
+        variable: trimmedVariable,
+        startValue: trimmedStartValue,
+        converges: data.converges,
+      });
     } catch {
       setError(t.seriesPage.errors.analyze);
     } finally {
@@ -135,9 +142,7 @@ export default function SeriesPage() {
       />
 
       <section className="solver-helper-row">
-        <button type="button" className="example-button" onClick={handleGenerateExample}>
-          {t.common.generateExample}
-        </button>
+        <GenerateExampleButton onClick={handleGenerateExample} />
         <RecentEquationsNote equations={recentEquations} />
       </section>
 
@@ -177,7 +182,16 @@ export default function SeriesPage() {
         </button>
       </form>
 
-      {result && <ResultPanel result={result} />}
+      {result && (
+        <ResultPanel
+          result={t.seriesPage.resultText(
+            result.expression,
+            result.variable,
+            result.startValue,
+            result.converges,
+          )}
+        />
+      )}
     </>
   );
 }
